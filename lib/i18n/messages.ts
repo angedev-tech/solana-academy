@@ -171,6 +171,11 @@ const fr = {
   "mission.9.description": "Signe ta première transaction en toute confiance.",
   "mission.10.title": "Diplôme On-Chain",
   "mission.10.description": "Valide ton Niveau 1 en interagissant avec notre smart contract Rust déployé sur le Devnet.",
+  "badge.level": "Badge Niveau 1",
+  "cert.title": "Certificat Niveau 1",
+  "cert.body": "Diplôme Solana Academy validé sur Devnet.",
+  "cert.pending": "Enregistre le diplôme on-chain pour débloquer ce certificat.",
+  "cert.holder": "Délivré au wallet {address}",
 } as const;
 
 export type MessageKey = keyof typeof fr;
@@ -328,6 +333,11 @@ const en: Record<MessageKey, string> = {
   "mission.9.description": "Sign your first transaction with confidence.",
   "mission.10.title": "On-chain diploma",
   "mission.10.description": "Validate Level 1 by interacting with our Rust smart contract deployed on Devnet.",
+  "badge.level": "Level 1 badge",
+  "cert.title": "Level 1 certificate",
+  "cert.body": "Solana Academy diploma validated on Devnet.",
+  "cert.pending": "Record the on-chain diploma to unlock this certificate.",
+  "cert.holder": "Issued to wallet {address}",
 };
 
 const es: Record<MessageKey, string> = {
@@ -482,6 +492,11 @@ const es: Record<MessageKey, string> = {
   "mission.9.description": "Firma tu primera transacción con confianza.",
   "mission.10.title": "Diploma on-chain",
   "mission.10.description": "Valida el Nivel 1 interactuando con nuestro smart contract Rust desplegado en Devnet.",
+  "badge.level": "Insignia Nivel 1",
+  "cert.title": "Certificado Nivel 1",
+  "cert.body": "Diploma de Solana Academy validado en Devnet.",
+  "cert.pending": "Registra el diploma on-chain para desbloquear este certificado.",
+  "cert.holder": "Emitido para la wallet {address}",
 };
 
 const tr: Record<MessageKey, string> = {
@@ -634,6 +649,11 @@ const tr: Record<MessageKey, string> = {
   "mission.9.description": "İlk işlemini güvenle imzala.",
   "mission.10.title": "Zincir üstü diploma",
   "mission.10.description": "Devnet’te yayımlanan Rust akıllı sözleşmemizle etkileşerek Seviye 1’i doğrula.",
+  "badge.level": "Seviye 1 rozeti",
+  "cert.title": "Seviye 1 sertifikası",
+  "cert.body": "Solana Academy diploması Devnet üzerinde doğrulandı.",
+  "cert.pending": "Bu sertifikayı açmak için zincir üstü diplomayı kaydet.",
+  "cert.holder": "Cüzdan {address} adına verildi",
 };
 
 const uk: Record<MessageKey, string> = {
@@ -786,6 +806,11 @@ const uk: Record<MessageKey, string> = {
   "mission.9.description": "Підпиши свою першу транзакцію впевнено.",
   "mission.10.title": "Ончейн-диплом",
   "mission.10.description": "Підтвердь рівень 1, взаємодіючи з нашим смартконтрактом Rust у мережі Devnet.",
+  "badge.level": "Значок рівня 1",
+  "cert.title": "Сертифікат рівня 1",
+  "cert.body": "Диплом Solana Academy підтверджено в мережі Devnet.",
+  "cert.pending": "Запиши ончейн-диплом, щоб відкрити цей сертифікат.",
+  "cert.holder": "Видано гаманцю {address}",
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {

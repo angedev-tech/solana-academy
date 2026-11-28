@@ -7,6 +7,7 @@ import {
   Landmark,
   Sparkles,
 } from "lucide-react";
+import SolanaLogo from "@/components/brand/SolanaLogo";
 import MissionCard from "@/components/missions/MissionCard";
 import Header from "@/components/layout/Header";
 import ProgressBar from "@/components/layout/ProgressBar";
@@ -60,8 +61,9 @@ export default function Home() {
               </p>
               <h2 className="mt-1 text-lg font-semibold text-white">{t("home.levelTitle")}</h2>
             </div>
-            <span className="rounded-sm border border-slate-700 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-              {t("home.missionCount")}
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-700 py-1 pl-1 pr-2.5 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+              <SolanaLogo size={18} alt="Solana" />
+              {t("badge.level")}
             </span>
           </div>
           <ProgressBar completed={completedCount} total={missions.length} />

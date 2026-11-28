@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GraduationCap } from "lucide-react";
+import SolanaLogo from "@/components/brand/SolanaLogo";
 import WalletConnectButton from "@/components/wallet/WalletConnectButton";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { localeLabels, locales, type MessageKey } from "@/lib/i18n/messages";
@@ -56,8 +57,8 @@ export default function Header() {
               </option>
             ))}
           </select>
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-300">
-            <span className="size-1.5 rounded-full bg-emerald-300" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] py-1 pl-1 pr-3 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-300">
+            <SolanaLogo size={18} alt="Solana" />
             Devnet
           </span>
           <WalletConnectButton />

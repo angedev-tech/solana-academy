@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { ArrowRight, ShieldCheck, Wallet } from "lucide-react";
+import SolanaLogo from "@/components/brand/SolanaLogo";
 import WalletConnectButton from "@/components/wallet/WalletConnectButton";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 
@@ -17,7 +18,8 @@ export default function ConnexionView() {
 
   return (
     <div className="mx-auto w-full max-w-xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
-      <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
+      <p className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
+        <SolanaLogo size={18} alt="Solana" />
         {t("login.kicker")}
       </p>
       <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">

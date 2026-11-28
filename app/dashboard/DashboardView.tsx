@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import SolanaLogo from "@/components/brand/SolanaLogo";
+import LevelCertificate from "@/components/certificate/LevelCertificate";
 import ProgressBar from "@/components/layout/ProgressBar";
 import useWalletProgress from "@/components/progress/useWalletProgress";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -30,8 +32,9 @@ export default function DashboardView() {
     <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
-            {t("dash.kicker")}
+          <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
+            <SolanaLogo size={18} alt="Solana" />
+            {t("badge.level")}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             {t("dash.title")}
@@ -76,6 +79,12 @@ export default function DashboardView() {
               value={nextMission ? String(nextMission.id).padStart(2, "0") : "—"}
             />
           </section>
+
+          {remaining === 0 && (
+            <div className="mt-8">
+              <LevelCertificate earned address={walletAddress} />
+            </div>
+          )}
 
           <section className="mt-3 rounded-md border border-slate-800/90 bg-slate-900/70 p-5 sm:p-6">
             <ProgressBar completed={completedCount} total={missions.length} />

@@ -14,6 +14,7 @@ import {
   signMessage,
   type DiplomaStatus,
 } from "@/lib/solana";
+import LevelCertificate from "@/components/certificate/LevelCertificate";
 import TransactionExplorer from "@/components/missions/TransactionExplorer";
 import WalletSafetyChecklist from "@/components/missions/WalletSafetyChecklist";
 import useWalletProgress from "@/components/progress/useWalletProgress";
@@ -538,8 +539,19 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
   }
 
   if (missionId === 10) {
+    const diplomaEarned = Boolean(
+      (activeDiplomaStatus?.exists &&
+        activeDiplomaStatus.walletMatches &&
+        activeDiplomaStatus.niveau1Valide) ||
+        completedMissions.includes(10),
+    );
+
     return (
       <div className="space-y-4">
+        <LevelCertificate
+          earned={diplomaEarned}
+          address={publicKey?.toBase58() ?? walletAddress}
+        />
         {!connected && (
           <p className="text-sm text-slate-400">
             Connecte ton wallet pour enregistrer ton diplôme sur le Devnet.
