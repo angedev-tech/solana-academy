@@ -169,8 +169,8 @@ const fr = {
   "mission.8.description": "Inspecte les transactions sur un explorateur.",
   "mission.9.title": "Signer",
   "mission.9.description": "Signe ta première transaction en toute confiance.",
-  "mission.10.title": "Rust",
-  "mission.10.description": "Fais tes premiers pas dans le langage de Solana.",
+  "mission.10.title": "Diplôme On-Chain",
+  "mission.10.description": "Valide ton Niveau 1 en interagissant avec notre smart contract Rust déployé sur le Devnet.",
 } as const;
 
 export type MessageKey = keyof typeof fr;
@@ -326,7 +326,8 @@ const en: Record<MessageKey, string> = {
   "mission.8.description": "Inspect transactions on an explorer.",
   "mission.9.title": "Sign",
   "mission.9.description": "Sign your first transaction with confidence.",
-  "mission.10.description": "Take your first steps in Solana’s language.",
+  "mission.10.title": "On-chain diploma",
+  "mission.10.description": "Validate Level 1 by interacting with our Rust smart contract deployed on Devnet.",
 };
 
 const es: Record<MessageKey, string> = {
@@ -479,7 +480,8 @@ const es: Record<MessageKey, string> = {
   "mission.8.description": "Inspecciona transacciones en un explorador.",
   "mission.9.title": "Firmar",
   "mission.9.description": "Firma tu primera transacción con confianza.",
-  "mission.10.description": "Da tus primeros pasos en el lenguaje de Solana.",
+  "mission.10.title": "Diploma on-chain",
+  "mission.10.description": "Valida el Nivel 1 interactuando con nuestro smart contract Rust desplegado en Devnet.",
 };
 
 const tr: Record<MessageKey, string> = {
@@ -630,7 +632,8 @@ const tr: Record<MessageKey, string> = {
   "mission.8.description": "İşlemleri bir gezginde incele.",
   "mission.9.title": "İmzala",
   "mission.9.description": "İlk işlemini güvenle imzala.",
-  "mission.10.description": "Solana’nın dilinde ilk adımlarını at.",
+  "mission.10.title": "Zincir üstü diploma",
+  "mission.10.description": "Devnet’te yayımlanan Rust akıllı sözleşmemizle etkileşerek Seviye 1’i doğrula.",
 };
 
 const uk: Record<MessageKey, string> = {
@@ -781,7 +784,8 @@ const uk: Record<MessageKey, string> = {
   "mission.8.description": "Переглянь транзакції в оглядачі.",
   "mission.9.title": "Підпис",
   "mission.9.description": "Підпиши свою першу транзакцію впевнено.",
-  "mission.10.description": "Зроби перші кроки в мові Solana.",
+  "mission.10.title": "Ончейн-диплом",
+  "mission.10.description": "Підтвердь рівень 1, взаємодіючи з нашим смартконтрактом Rust у мережі Devnet.",
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {

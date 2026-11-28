@@ -88,9 +88,10 @@ export const missions: Mission[] = [
   },
   {
     id: 10,
-    title: "Rust",
-    description: "Fais tes premiers pas dans le langage de Solana.",
-    type: "theorie",
+    title: "Diplôme On-Chain",
+    description:
+      "Valide ton Niveau 1 en interagissant avec notre smart contract Rust déployé sur le Devnet.",
+    type: "pratique",
     icon: Code2,
   },
 ];

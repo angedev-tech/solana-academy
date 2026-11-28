@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { BaseWalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 const subscribeToMount = () => () => {};
 const getClientSnapshot = () => true;
@@ -18,15 +17,14 @@ const defaultClassName =
 export default function WalletConnectButton({
   className = defaultClassName,
 }: WalletConnectButtonProps) {
-  const { t } = useI18n();
   const labels = {
-    "change-wallet": t("wallet.change"),
-    connecting: t("wallet.connecting"),
-    "copy-address": t("wallet.copy"),
-    copied: t("wallet.copied"),
-    disconnect: t("wallet.disconnect"),
-    "has-wallet": t("wallet.connect"),
-    "no-wallet": t("wallet.connect"),
+    "change-wallet": "Connect Wallet",
+    connecting: "Connecting...",
+    "copy-address": "Copy Address",
+    copied: "Copied",
+    disconnect: "Disconnect",
+    "has-wallet": "Connect Wallet",
+    "no-wallet": "Connect Wallet",
   };
   const isMounted = useSyncExternalStore(
     subscribeToMount,
@@ -43,7 +41,7 @@ export default function WalletConnectButton({
         tabIndex={-1}
         className={`wallet-adapter-button ${className}`}
       >
-        {t("wallet.connect")}
+        Connect Wallet
       </button>
     );
   }

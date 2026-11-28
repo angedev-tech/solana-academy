@@ -56,7 +56,7 @@ export default function Header() {
               </option>
             ))}
           </select>
-          <span className="hidden items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-300 lg:inline-flex">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-300">
             <span className="size-1.5 rounded-full bg-emerald-300" />
             Devnet
           </span>

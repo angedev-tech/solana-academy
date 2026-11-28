@@ -1,3 +1,4 @@
+import { AnchorProvider, Program, type Idl, type Wallet } from "@coral-xyz/anchor";
 import {
   PublicKey,
   SystemProgram,
@@ -115,19 +116,73 @@ export type DiplomaStatus = {
   niveau1Valide: boolean;
 };
 
+const DEFAULT_ACADEMY_PROGRAM_ID = "9jvjBfgykeWZz7UM8xyJQeVP6jNWDsXaWXL2maeAF4Bw";
+
 function getAcademyProgramId(): PublicKey {
-  const programIdValue = process.env.NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID;
-  if (!programIdValue) {
-    throw new Error(
-      "Le programme n'est pas configuré. Définis NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID après le déploiement.",
-    );
-  }
+  const programIdValue =
+    process.env.NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID || DEFAULT_ACADEMY_PROGRAM_ID;
 
   try {
     return new PublicKey(programIdValue);
   } catch {
     throw new Error("NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID n'est pas une adresse valide.");
   }
+}
+
+const DIPLOME_SEED = Array.from(new TextEncoder().encode("diplome"));
+
+const academyIdl = {
+  address: DEFAULT_ACADEMY_PROGRAM_ID,
+  metadata: {
+    name: "solana_academy",
+    version: "0.1.0",
+    spec: "0.1.0",
+  },
+  instructions: [
+    {
+      name: "enregistrer_diplome",
+      discriminator: [132, 192, 250, 239, 4, 164, 221, 246],
+      accounts: [
+        { name: "utilisateur", writable: true, signer: true },
+        {
+          name: "diplome",
+          writable: true,
+          pda: {
+            seeds: [
+              { kind: "const", value: DIPLOME_SEED },
+              { kind: "account", path: "utilisateur" },
+            ],
+          },
+        },
+        {
+          name: "system_program",
+          address: SystemProgram.programId.toBase58(),
+        },
+      ],
+      args: [],
+    },
+  ],
+} satisfies Idl;
+
+export async function enregistrerDiplome(
+  wallet: Wallet,
+  connection: Connection,
+): Promise<TransactionSignature> {
+  const programId = getAcademyProgramId();
+  const provider = new AnchorProvider(connection, wallet, { commitment: "confirmed" });
+  const program = new Program({ ...academyIdl, address: programId.toBase58() }, provider);
+  const diplome = deriveDiplomaAddress(wallet.publicKey, programId);
+
+  const signature = await program.methods
+    .enregistrerDiplome()
+    .accounts({
+      utilisateur: wallet.publicKey,
+      diplome,
+      systemProgram: SystemProgram.programId,
+    })
+    .rpc();
+
+  return signature;
 }
 
 function deriveDiplomaAddress(

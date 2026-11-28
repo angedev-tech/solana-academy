@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Wallet } from "@coral-xyz/anchor";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { PublicKey } from "@solana/web3.js";
 import {
   DevnetFaucetClosedError,
   getBalance,
+  enregistrerDiplome,
   getDiplomaStatus,
-  registerDiploma,
+  getSolanaConnection,
   requestAirdrop,
   signMessage,
   type DiplomaStatus,
@@ -22,7 +24,7 @@ type MissionActionsProps = {
 
 export default function MissionActions({ missionId }: MissionActionsProps) {
   const wallet = useWallet();
-  const { connected, publicKey, sendTransaction } = wallet;
+  const { connected, publicKey, signTransaction, signAllTransactions } = wallet;
   const { completedMissions, markCompleted, walletAddress } = useWalletProgress();
   const [isRequestingAirdrop, setIsRequestingAirdrop] = useState(false);
   const [transactionSignature, setTransactionSignature] = useState<string | null>(
@@ -169,7 +171,7 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
   }
 
   async function handleRegisterDiploma() {
-    if (!publicKey || isRegisteringDiploma) {
+    if (!publicKey || !signTransaction || !signAllTransactions || isRegisteringDiploma) {
       return;
     }
 
@@ -178,9 +180,15 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
     setDiplomaSignature(null);
 
     try {
-      const result = await registerDiploma(publicKey, sendTransaction);
-      setDiplomaSignature(result.signature);
-      setDiplomaStatus(result.status);
+      const anchorWallet = {
+        publicKey,
+        signTransaction,
+        signAllTransactions,
+      } as Wallet;
+      const signature = await enregistrerDiplome(anchorWallet, getSolanaConnection());
+      const status = await getDiplomaStatus(publicKey);
+      setDiplomaSignature(signature);
+      setDiplomaStatus(status);
       setDiplomaStatusWallet(publicKey.toBase58());
       setDiplomaStatusCheckedWallet(publicKey.toBase58());
       setDiplomaStatusError(null);
@@ -554,12 +562,12 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
           className="rounded-md border border-emerald-300/25 bg-emerald-300/10 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-emerald-300/15 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isRegisteringDiploma
-            ? "Confirmation dans le wallet..."
+            ? "Transaction en cours..."
             : activeDiplomaStatus?.exists &&
                 activeDiplomaStatus.walletMatches &&
                 activeDiplomaStatus.niveau1Valide
               ? "Diplôme déjà enregistré"
-              : "Enregistrer mon diplôme"}
+              : "Enregistrer mon diplôme sur la Blockchain"}
         </button>
         {diplomaError && (
           <p role="alert" className="text-sm text-rose-300">
@@ -628,12 +636,12 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
               ? " et mission validée."
               : "."}{" "}
             <a
-              href={`https://solscan.io/tx/${diplomaSignature}?cluster=devnet`}
+              href={`https://explorer.solana.com/tx/${diplomaSignature}?cluster=devnet`}
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-4 hover:text-emerald-100"
             >
-              Voir la transaction sur Solscan
+              Voir la transaction sur Solana Explorer
             </a>
           </p>
         )}
