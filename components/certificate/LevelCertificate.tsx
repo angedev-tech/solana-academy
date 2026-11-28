@@ -21,13 +21,10 @@ export default function LevelCertificate({ earned, address }: LevelCertificatePr
         earned ? "border-emerald-300/30" : "border-slate-800"
       }`}
     >
-      <div className="flex items-center gap-4 bg-black px-5 py-5 sm:px-6">
-        <SolanaLogo size={72} alt="Solana" />
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
-            Solana
-          </p>
-          <h3 className="mt-1 text-lg font-semibold text-white">{t("cert.title")}</h3>
+      <div className="bg-black px-5 py-6 sm:px-6">
+        <SolanaLogo variant="wordmark" alt="Solana" className="h-14 w-auto" />
+        <div className="mt-5 min-w-0">
+          <h3 className="text-lg font-semibold text-white">{t("cert.title")}</h3>
           <p className="mt-1 text-sm leading-6 text-slate-400">
             {earned ? t("cert.body") : t("cert.pending")}
           </p>

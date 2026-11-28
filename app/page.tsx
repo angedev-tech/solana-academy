@@ -34,6 +34,11 @@ export default function Home() {
       <div className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
         <section id="top" className="pb-10 pt-14 sm:pb-12 sm:pt-20">
           <div className="max-w-3xl">
+            <SolanaLogo
+              variant="wordmark"
+              alt="Solana"
+              className="mb-6 h-16 w-auto sm:h-20"
+            />
             <p className="mb-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
               <Sparkles aria-hidden="true" size={14} />
               {t("home.eyebrow")}

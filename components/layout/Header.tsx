@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap } from "lucide-react";
 import SolanaLogo from "@/components/brand/SolanaLogo";
 import WalletConnectButton from "@/components/wallet/WalletConnectButton";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -28,9 +27,7 @@ export default function Header() {
           className="flex shrink-0 items-center gap-2.5"
           aria-label={t("brand.aria")}
         >
-          <span className="flex size-8 items-center justify-center rounded-md bg-gradient-to-br from-violet-500 to-emerald-300 text-slate-950">
-            <GraduationCap aria-hidden="true" size={18} strokeWidth={2.2} />
-          </span>
+          <SolanaLogo size={32} alt="" />
           <span className="hidden text-sm font-semibold tracking-wide sm:inline">
             SOLANA ACADEMY
           </span>
