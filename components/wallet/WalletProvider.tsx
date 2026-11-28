@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { WalletAdapterNetwork } from "@solana/wallet-adapter-base";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
-import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
+import AppWalletModalProvider from "@/components/wallet/AppWalletModalProvider";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { clusterApiUrl } from "@solana/web3.js";
@@ -23,7 +23,7 @@ export default function AppWalletProvider({ children }: WalletProviderProps) {
   return (
     <ConnectionProvider endpoint={endpoint}>
       <WalletProvider wallets={wallets} autoConnect onError={reportWalletError}>
-        <WalletModalProvider>{children}</WalletModalProvider>
+        <AppWalletModalProvider>{children}</AppWalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>
   );
