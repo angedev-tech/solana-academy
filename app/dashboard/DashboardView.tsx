@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import SolanaLogo from "@/components/brand/SolanaLogo";
+import useDemoMode from "@/components/demo/useDemoMode";
 import LevelCertificate from "@/components/certificate/LevelCertificate";
 import ProgressBar from "@/components/layout/ProgressBar";
 import useWalletProgress from "@/components/progress/useWalletProgress";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
-import { missionMessageKey } from "@/lib/i18n/messages";
+import { missionMessageKey, type MessageKey } from "@/lib/i18n/messages";
 import { missions } from "@/lib/missions";
 
 function shortenAddress(address: string): string {
@@ -23,6 +24,8 @@ export default function DashboardView() {
     walletAddress,
   } = useWalletProgress();
   const { t } = useI18n();
+  const { demoMode } = useDemoMode();
+  const earnedSkills = missions.filter((_, index) => missionStatuses[index] === "completed");
 
   const nextIndex = missionStatuses.findIndex((status) => status === "available");
   const nextMission = nextIndex >= 0 ? missions[nextIndex] : null;
@@ -86,7 +89,29 @@ export default function DashboardView() {
             </div>
           )}
 
-          <section className="mt-3 rounded-md border border-slate-800/90 bg-slate-900/70 p-5 sm:p-6">
+          <p className="mt-3 text-xs leading-5 text-slate-500">{t("dash.localNote")}</p>
+
+          <section aria-labelledby="skills-heading" className="mt-6">
+            <h2 id="skills-heading" className="text-sm font-semibold text-white">
+              {t("dash.skills")}
+            </h2>
+            {earnedSkills.length === 0 ? (
+              <p className="mt-2 text-sm text-slate-400">{t("dash.noSkills")}</p>
+            ) : (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {earnedSkills.map((mission) => (
+                  <li
+                    key={mission.id}
+                    className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1 text-xs text-emerald-100"
+                  >
+                    {t(`skill.${mission.id}` as MessageKey)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="mt-6 rounded-md border border-slate-800/90 bg-slate-900/70 p-5 sm:p-6">
             <ProgressBar completed={completedCount} total={missions.length} />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-5">
               <div>
@@ -129,8 +154,10 @@ export default function DashboardView() {
                       <span className="block text-sm font-medium text-slate-100">
                         {t(missionMessageKey(mission.id, "title"))}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-slate-500">
-                        {t(missionMessageKey(mission.id, "description"))}
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        {isLocked
+                          ? t("dash.unlock", { id: Math.max(1, mission.id - 1) })
+                          : t(missionMessageKey(mission.id, "description"))}
                       </span>
                     </span>
                     <StatusMark status={status} />
@@ -139,7 +166,7 @@ export default function DashboardView() {
 
                 return (
                   <li key={mission.id}>
-                    {isLocked ? (
+                    {isLocked && !demoMode ? (
                       <div className="flex items-center gap-4 bg-slate-950/40 px-4 py-3.5 opacity-60">
                         {row}
                       </div>

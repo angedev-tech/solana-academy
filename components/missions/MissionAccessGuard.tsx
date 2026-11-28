@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { missionMessageKey } from "@/lib/i18n/messages";
 import { missions } from "@/lib/missions";
 import { getMissionStatus } from "@/lib/progress";
+import useDemoMode from "@/components/demo/useDemoMode";
 import useWalletProgress from "@/components/progress/useWalletProgress";
 
 type MissionAccessGuardProps = {
@@ -24,6 +25,7 @@ export default function MissionAccessGuard({
     walletAddress,
   } = useWalletProgress();
   const { t } = useI18n();
+  const { demoMode } = useDemoMode();
   const status = getMissionStatus(missionId, completedMissions);
 
   if (!isReady) {
@@ -35,6 +37,17 @@ export default function MissionAccessGuard({
       >
         {t("guard.loading")}
       </section>
+    );
+  }
+
+  if (status === "locked" && demoMode) {
+    return (
+      <Fragment key={walletAddress ?? "guest"}>
+        <p role="status" className="mt-6 rounded-md border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
+          {t("demo.lockedNote")}
+        </p>
+        {children}
+      </Fragment>
     );
   }
 

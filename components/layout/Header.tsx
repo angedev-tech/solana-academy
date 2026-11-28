@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SolanaLogo from "@/components/brand/SolanaLogo";
+import useDemoMode from "@/components/demo/useDemoMode";
 import WalletConnectButton from "@/components/wallet/WalletConnectButton";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
-import { localeLabels, locales, type MessageKey } from "@/lib/i18n/messages";
+import { localeLabels, locales, missionMessageKey, type MessageKey } from "@/lib/i18n/messages";
+import { missions } from "@/lib/missions";
 
 const navLinks: { href: string; label: MessageKey }[] = [
   { href: "/", label: "nav.parcours" },
@@ -18,10 +20,11 @@ const navLinks: { href: string; label: MessageKey }[] = [
 export default function Header() {
   const pathname = usePathname();
   const { locale, setLocale, t } = useI18n();
+  const { demoMode, setDemoMode } = useDemoMode();
 
   return (
     <header className="mx-auto w-full max-w-6xl border-b border-white/[0.07] px-5 py-3 sm:px-8">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
@@ -58,9 +61,38 @@ export default function Header() {
             <SolanaLogo size={18} alt="Solana" />
             Devnet
           </span>
+          <button
+            type="button"
+            aria-pressed={demoMode}
+            onClick={() => setDemoMode(!demoMode)}
+            className={`inline-flex min-h-9 items-center rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 ${
+              demoMode
+                ? "border-amber-300/40 bg-amber-300/15 text-amber-100"
+                : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+            }`}
+          >
+            {t("demo.toggle")}
+          </button>
           <WalletConnectButton />
         </div>
       </div>
+      {demoMode && (
+        <div className="mt-3 rounded-md border border-amber-300/25 bg-amber-300/[0.06] p-3">
+          <p className="text-xs leading-5 text-amber-100">{t("demo.banner")}</p>
+          <nav aria-label={t("demo.nav")} className="mt-2 flex gap-1 overflow-x-auto pb-1">
+            {missions.map((mission) => (
+              <Link
+                key={mission.id}
+                href={`/missions/${mission.id}`}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-slate-700 bg-slate-950 px-3 text-xs text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+              >
+                {String(mission.id).padStart(2, "0")}{" "}
+                {t(missionMessageKey(mission.id, "title"))}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
 
       <nav aria-label={t("nav.aria")} className="mt-3 flex gap-1 overflow-x-auto">
         {navLinks.map((link) => {

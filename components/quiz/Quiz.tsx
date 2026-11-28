@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import useDemoMode from "@/components/demo/useDemoMode";
 import useWalletProgress from "@/components/progress/useWalletProgress";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { getMissionStatus } from "@/lib/progress";
 
 export type QuizQuestion = {
   question: string;
@@ -19,6 +21,7 @@ type QuizProps = {
 
 export default function Quiz({ missionId, questions }: QuizProps) {
   const { t } = useI18n();
+  const { demoMode } = useDemoMode();
   const { completedMissions, markCompleted } = useWalletProgress();
   const [answers, setAnswers] = useState<(number | null)[]>(
     () => questions.map(() => null),
@@ -26,9 +29,14 @@ export default function Quiz({ missionId, questions }: QuizProps) {
   const isMissionValidated = completedMissions.includes(missionId);
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  const correctCount = questions.filter(
+    (question, index) => answers[index] === question.correctAnswer,
+  ).length;
+  const answeredCount = answers.filter((answer) => answer !== null).length;
   const allQuestionsCorrect =
-    questions.length > 0 &&
-    questions.every((question, index) => answers[index] === question.correctAnswer);
+    questions.length > 0 && correctCount === questions.length;
+  const previewLocked =
+    demoMode && getMissionStatus(missionId, completedMissions) === "locked";
 
   function selectAnswer(questionIndex: number, optionIndex: number) {
     setAnswers((currentAnswers) => {
@@ -42,8 +50,13 @@ export default function Quiz({ missionId, questions }: QuizProps) {
     });
   }
 
+  function restartQuiz() {
+    setAnswers(questions.map(() => null));
+    setValidationError(null);
+  }
+
   function validateMission() {
-    if (!allQuestionsCorrect) {
+    if (!allQuestionsCorrect || previewLocked) {
       return;
     }
 
@@ -98,7 +111,7 @@ export default function Quiz({ missionId, questions }: QuizProps) {
                     aria-pressed={isSelected}
                     onClick={() => selectAnswer(questionIndex, optionIndex)}
                     disabled={isCorrect}
-                    className={`flex w-full items-center gap-3 rounded-md border px-4 py-3 text-left text-sm transition duration-200 active:scale-[0.99] disabled:cursor-default ${optionClassName}`}
+                    className={`flex min-h-11 w-full items-center gap-3 rounded-md border px-4 py-3 text-left text-sm transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 active:scale-[0.99] disabled:cursor-default ${optionClassName}`}
                   >
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-current/30 font-mono text-[10px]">
                       {String.fromCharCode(65 + optionIndex)}
@@ -129,8 +142,28 @@ export default function Quiz({ missionId, questions }: QuizProps) {
         );
       })}
 
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-5">
+        <p className="text-sm text-slate-300" aria-live="polite">
+          {answeredCount > 0
+            ? t("quiz.score", { score: correctCount, total: questions.length })
+            : null}
+        </p>
+        <button
+          type="button"
+          onClick={restartQuiz}
+          className="min-h-11 rounded-md border border-slate-700 px-4 text-sm text-slate-200 hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
+        >
+          {t("quiz.retry")}
+        </button>
+      </div>
+
       {allQuestionsCorrect && (
-        <div className="border-t border-slate-800 pt-5">
+        <div>
+          {previewLocked && (
+            <p role="status" className="mb-3 text-sm text-amber-200">
+              {t("quiz.previewBlocked")}
+            </p>
+          )}
           {validationError && (
             <p role="alert" className="mb-3 text-sm text-rose-300">
               {validationError}
@@ -139,8 +172,8 @@ export default function Quiz({ missionId, questions }: QuizProps) {
           <button
             type="button"
             onClick={validateMission}
-            disabled={isMissionValidated}
-            className="rounded-md bg-gradient-to-r from-violet-500 to-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-default disabled:opacity-70"
+            disabled={isMissionValidated || previewLocked}
+            className="min-h-11 rounded-md bg-gradient-to-r from-violet-500 to-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 active:scale-[0.98] disabled:cursor-default disabled:opacity-70"
           >
             {isMissionValidated ? t("quiz.validated") : t("quiz.validate")}
           </button>

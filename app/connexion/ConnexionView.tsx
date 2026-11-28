@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { ArrowRight, ShieldCheck, Wallet } from "lucide-react";
 import SolanaLogo from "@/components/brand/SolanaLogo";
-import WalletConnectButton from "@/components/wallet/WalletConnectButton";
+import WalletStatus from "@/components/wallet/WalletStatus";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 function shortenAddress(address: string): string {
@@ -43,7 +43,7 @@ export default function ConnexionView() {
         </div>
 
         <div className="mt-5">
-          <WalletConnectButton className="!h-11 !w-full !justify-center !rounded-md !border !border-emerald-300/25 !bg-emerald-300/10 !px-4 !text-sm !font-medium !text-emerald-100 hover:!bg-emerald-300/15" />
+          <WalletStatus />
         </div>
 
         {connecting && (

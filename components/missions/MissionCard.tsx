@@ -2,6 +2,7 @@
 
 import { Check, LockKeyhole } from "lucide-react";
 import Link from "next/link";
+import useDemoMode from "@/components/demo/useDemoMode";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { missionMessageKey } from "@/lib/i18n/messages";
 import type { Mission } from "@/lib/missions";
@@ -14,6 +15,7 @@ type MissionCardProps = {
 
 export default function MissionCard({ mission, status }: MissionCardProps) {
   const { t } = useI18n();
+  const { demoMode } = useDemoMode();
   const Icon = mission.icon;
   const title = t(missionMessageKey(mission.id, "title"));
   const description = t(missionMessageKey(mission.id, "description"));
@@ -58,6 +60,11 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
         >
           {statusLabel}
         </span>
+        {isLocked && demoMode && (
+          <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-amber-200">
+            {t("demo.preview")}
+          </span>
+        )}
       </div>
     </>
   );
@@ -68,8 +75,10 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
         isCompleted
           ? "border-emerald-400/70 shadow-[0_0_24px_rgba(74,222,128,0.08)]"
           : isLocked
-            ? "cursor-not-allowed border-slate-800 opacity-60"
-            : "border-slate-800 hover:scale-105 hover:border-slate-600"
+            ? demoMode
+              ? "border-amber-300/30 hover:-translate-y-0.5 hover:border-amber-200/40"
+              : "cursor-not-allowed border-slate-800 opacity-60"
+            : "border-slate-800 hover:-translate-y-0.5 hover:border-slate-600"
       }`}
     >
       <div className="flex w-full items-start justify-between">
@@ -97,7 +106,7 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
         </span>
       </div>
 
-      {isLocked ? (
+      {isLocked && !demoMode ? (
         <div aria-disabled="true" className="flex flex-1 flex-col">
           {cardContent}
         </div>

@@ -8,6 +8,7 @@ import {
   DevnetFaucetClosedError,
   getBalance,
   enregistrerDiplome,
+  getAcademyProgramAddress,
   getDiplomaStatus,
   getSolanaConnection,
   requestAirdrop,
@@ -193,7 +194,13 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
       setDiplomaStatusWallet(publicKey.toBase58());
       setDiplomaStatusCheckedWallet(publicKey.toBase58());
       setDiplomaStatusError(null);
-      completeMission(10);
+      if (status.exists && status.walletMatches && status.niveau1Valide) {
+        completeMission(10);
+      } else {
+        setDiplomaError(
+          "La transaction est confirmée, mais le compte diplôme ne contient pas encore la validation attendue.",
+        );
+      }
     } catch (error) {
       setDiplomaError(
         error instanceof Error
@@ -539,17 +546,38 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
   }
 
   if (missionId === 10) {
-    const diplomaEarned = Boolean(
-      (activeDiplomaStatus?.exists &&
+    const diplomaOnChain = Boolean(
+      activeDiplomaStatus?.exists &&
         activeDiplomaStatus.walletMatches &&
-        activeDiplomaStatus.niveau1Valide) ||
-        completedMissions.includes(10),
+        activeDiplomaStatus.niveau1Valide,
     );
 
     return (
       <div className="space-y-4">
+        <dl className="grid grid-cols-1 gap-3 rounded-md border border-slate-800 bg-slate-950/60 p-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-xs uppercase tracking-[0.12em] text-slate-500">Objectif</dt>
+            <dd className="mt-1 text-slate-200">Enregistrer le diplôme de niveau 1 sur Devnet.</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-[0.12em] text-slate-500">Réseau</dt>
+            <dd className="mt-1 text-emerald-200">Devnet</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs uppercase tracking-[0.12em] text-slate-500">Programme</dt>
+            <dd className="mt-1 break-all font-mono text-xs text-slate-300">
+              {getAcademyProgramAddress()}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs uppercase tracking-[0.12em] text-slate-500">Action</dt>
+            <dd className="mt-1 text-slate-300">
+              Signer la transaction réelle <span className="font-mono">enregistrer_diplome</span>. Ce n’est pas une signature de message.
+            </dd>
+          </div>
+        </dl>
         <LevelCertificate
-          earned={diplomaEarned}
+          earned={diplomaOnChain}
           address={publicKey?.toBase58() ?? walletAddress}
         />
         {!connected && (
@@ -617,12 +645,12 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
               Compte PDA : {activeDiplomaStatus.address.toBase58()}
             </p>
             <a
-              href={`https://explorer.solana.com/address/${activeDiplomaStatus.address.toBase58()}?cluster=devnet`}
+              href={`https://solscan.io/account/${activeDiplomaStatus.address.toBase58()}?cluster=devnet`}
               target="_blank"
               rel="noreferrer"
               className="inline-block text-xs text-emerald-300 underline underline-offset-4 hover:text-emerald-200"
             >
-              Vérifier le compte sur Solana Explorer
+              Vérifier le compte sur Solscan
             </a>
             {activeDiplomaStatus.exists &&
               activeDiplomaStatus.walletMatches &&
@@ -648,12 +676,12 @@ export default function MissionActions({ missionId }: MissionActionsProps) {
               ? " et mission validée."
               : "."}{" "}
             <a
-              href={`https://explorer.solana.com/tx/${diplomaSignature}?cluster=devnet`}
+              href={`https://solscan.io/tx/${diplomaSignature}?cluster=devnet`}
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-4 hover:text-emerald-100"
             >
-              Voir la transaction sur Solana Explorer
+              Voir la transaction sur Solscan
             </a>
           </p>
         )}

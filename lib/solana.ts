@@ -118,6 +118,10 @@ export type DiplomaStatus = {
 
 const DEFAULT_ACADEMY_PROGRAM_ID = "9jvjBfgykeWZz7UM8xyJQeVP6jNWDsXaWXL2maeAF4Bw";
 
+export function getAcademyProgramAddress(): string {
+  return getAcademyProgramId().toBase58();
+}
+
 function getAcademyProgramId(): PublicKey {
   const programIdValue =
     process.env.NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID || DEFAULT_ACADEMY_PROGRAM_ID;
