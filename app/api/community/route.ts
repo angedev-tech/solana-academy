@@ -7,8 +7,6 @@ import {
   respondToChallenge,
 } from "@/lib/community-store";
 
-export const dynamic = "force-dynamic";
-
 function errorResponse(error: unknown): Response {
   if (error instanceof CommunityError) {
     return Response.json({ error: error.code }, { status: 400 });
