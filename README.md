@@ -8,11 +8,10 @@ Solana Academy est un parcours interactif qui aide les débutants à comprendre 
 
 | Ressource | Lien |
 | --- | --- |
-| Application en ligne | [URL Vercel]() |
-| Vidéo de démonstration | [Lien vers la démo]() |
-| Program ID · Devnet | `[PROGRAM_ID]` |
+| Application en ligne | [https://solana-academy-mu.vercel.app/compte |
+| Vidéo de démonstration |  |
+| Program ID · Devnet | 9jvjBfgykeWZz7UM8xyJQeVP6jNWDsXaWXL2maeAF4Bw |
 
-Remplace les liens et `[PROGRAM_ID]` par les valeurs de livraison avant la soumission.
 
 ## Pourquoi Solana Academy ?
 
