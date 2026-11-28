@@ -1,5 +1,9 @@
+"use client";
+
 import { Check, LockKeyhole } from "lucide-react";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { missionMessageKey } from "@/lib/i18n/messages";
 import type { Mission } from "@/lib/missions";
 import type { MissionProgressStatus } from "@/lib/progress";
 
@@ -9,14 +13,17 @@ type MissionCardProps = {
 };
 
 export default function MissionCard({ mission, status }: MissionCardProps) {
+  const { t } = useI18n();
   const Icon = mission.icon;
+  const title = t(missionMessageKey(mission.id, "title"));
+  const description = t(missionMessageKey(mission.id, "description"));
   const isCompleted = status === "completed";
   const isLocked = status === "locked";
   const statusLabel = isCompleted
-    ? "Terminée"
+    ? t("card.done")
     : isLocked
-      ? "Verrouillée"
-      : "Disponible";
+      ? t("card.locked")
+      : t("card.available");
   const cardContent = (
     <>
       <div className="mt-5 flex size-11 items-center justify-center rounded-md bg-gradient-to-br from-violet-500/15 to-emerald-300/10 text-emerald-200 ring-1 ring-white/5">
@@ -24,9 +31,9 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
       </div>
 
       <div className="mt-4 flex flex-1 flex-col">
-        <h3 className="text-base font-semibold text-slate-100">{mission.title}</h3>
+        <h3 className="text-base font-semibold text-slate-100">{title}</h3>
         <p className="mt-1.5 text-sm leading-5 text-slate-400">
-          {mission.description}
+          {description}
         </p>
       </div>
 
@@ -38,7 +45,7 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
               : "border-emerald-300/20 bg-emerald-300/5 text-emerald-200"
           }`}
         >
-          {mission.type === "theorie" ? "Théorie" : "Pratique"}
+          {mission.type === "theorie" ? t("card.theory") : t("card.practice")}
         </span>
         <span
           className={`text-[10px] font-medium uppercase tracking-[0.1em] ${
@@ -67,11 +74,11 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
     >
       <div className="flex w-full items-start justify-between">
         <span className="font-mono text-xs tracking-[0.12em] text-slate-500">
-          MISSION {String(mission.id).padStart(2, "0")}
+          {t("card.mission", { id: String(mission.id).padStart(2, "0") })}
         </span>
         <span
           role="img"
-          aria-label={`Mission ${statusLabel.toLowerCase()}`}
+          aria-label={t("card.status", { status: statusLabel.toLowerCase() })}
           className={`flex size-7 items-center justify-center rounded-full ${
             isCompleted
               ? "bg-emerald-400/15 text-emerald-300"
@@ -97,7 +104,7 @@ export default function MissionCard({ mission, status }: MissionCardProps) {
       ) : (
         <Link
           href={`/missions/${mission.id}`}
-          aria-label={`Ouvrir la mission ${mission.id} : ${mission.title}`}
+          aria-label={t("card.open", { id: mission.id, title })}
           className="flex flex-1 flex-col rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
         >
           {cardContent}

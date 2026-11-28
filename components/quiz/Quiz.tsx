@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import useWalletProgress from "@/components/progress/useWalletProgress";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 
 export type QuizQuestion = {
   question: string;
@@ -17,6 +18,7 @@ type QuizProps = {
 };
 
 export default function Quiz({ missionId, questions }: QuizProps) {
+  const { t } = useI18n();
   const { completedMissions, markCompleted } = useWalletProgress();
   const [answers, setAnswers] = useState<(number | null)[]>(
     () => questions.map(() => null),
@@ -115,11 +117,11 @@ export default function Quiz({ missionId, questions }: QuizProps) {
               {hasAnswered &&
                 (isCorrect ? (
                   <p className="text-emerald-300">
-                    Bonne réponse ! {question.explanation}
+                    {t("quiz.correct")} {question.explanation}
                   </p>
                 ) : (
                   <p className="text-rose-300">
-                    Pas tout à fait. {question.incorrectExplanation}
+                    {t("quiz.wrong")} {question.incorrectExplanation}
                   </p>
                 ))}
             </div>
@@ -140,7 +142,7 @@ export default function Quiz({ missionId, questions }: QuizProps) {
             disabled={isMissionValidated}
             className="rounded-md bg-gradient-to-r from-violet-500 to-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-default disabled:opacity-70"
           >
-            {isMissionValidated ? "Mission validée !" : "Valider la mission"}
+            {isMissionValidated ? t("quiz.validated") : t("quiz.validate")}
           </button>
         </div>
       )}

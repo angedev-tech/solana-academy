@@ -1,23 +1,28 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+
 type ProgressBarProps = {
   completed: number;
   total: number;
 };
 
 export default function ProgressBar({ completed, total }: ProgressBarProps) {
+  const { t } = useI18n();
   const percentage = total > 0 ? Math.min((completed / total) * 100, 100) : 0;
 
   return (
     <div
       className="w-full"
       role="progressbar"
-      aria-label="Progression des missions"
+      aria-label={t("progress.aria")}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={completed}
     >
       <div className="mb-3 flex items-center justify-between gap-4">
         <span className="text-sm font-medium text-slate-200">
-          {completed} / {total} missions terminées
+          {t("progress.count", { done: completed, total })}
         </span>
         <span className="font-mono text-xs text-slate-500">
           {Math.round(percentage)}%

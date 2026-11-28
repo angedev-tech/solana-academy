@@ -2,6 +2,8 @@
 
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { missionMessageKey } from "@/lib/i18n/messages";
 import { missions } from "@/lib/missions";
 import { getMissionStatus } from "@/lib/progress";
 import useWalletProgress from "@/components/progress/useWalletProgress";
@@ -21,6 +23,7 @@ export default function MissionAccessGuard({
     progressError,
     walletAddress,
   } = useWalletProgress();
+  const { t } = useI18n();
   const status = getMissionStatus(missionId, completedMissions);
 
   if (!isReady) {
@@ -30,7 +33,7 @@ export default function MissionAccessGuard({
         aria-busy="true"
         className="mt-6 rounded-md border border-slate-800 bg-slate-900/70 p-6 text-sm text-slate-400"
       >
-        Chargement de ta progression...
+        {t("guard.loading")}
       </section>
     );
   }
@@ -47,11 +50,15 @@ export default function MissionAccessGuard({
           </p>
         )}
         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-200">
-          Mission verrouillée
+          {t("guard.eyebrow")}
         </p>
         <h1 className="text-xl font-semibold text-white">
-          Termine {previousMission ? `la mission ${previousMission.id}` : "les étapes précédentes"}
-          {mission ? ` pour débloquer « ${mission.title} ».` : "."}
+          {previousMission && mission
+            ? t("guard.locked", {
+                previous: previousMission.id,
+                title: t(missionMessageKey(mission.id, "title")),
+              })
+            : t("guard.lockedGeneric")}
         </h1>
         <div className="flex flex-wrap gap-3">
           {previousMission && (
@@ -59,14 +66,14 @@ export default function MissionAccessGuard({
               href={`/missions/${previousMission.id}`}
               className="rounded-md bg-gradient-to-r from-violet-500 to-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
             >
-              Continuer le parcours
+              {t("guard.continue")}
             </Link>
           )}
           <Link
             href="/"
             className="rounded-md border border-slate-700 bg-slate-950/60 px-4 py-2.5 text-sm text-slate-200 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
           >
-            Voir les missions
+            {t("guard.see")}
           </Link>
         </div>
       </section>

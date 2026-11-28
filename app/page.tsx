@@ -10,21 +10,22 @@ import {
 import MissionCard from "@/components/missions/MissionCard";
 import Header from "@/components/layout/Header";
 import ProgressBar from "@/components/layout/ProgressBar";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
 import { missions } from "@/lib/missions";
 import useWalletProgress from "@/components/progress/useWalletProgress";
 
-const upcomingMissions = [
-  { title: "Token SPL", description: "Crée et gère des tokens.", icon: Coins },
-  { title: "NFT", description: "Découvre les actifs numériques.", icon: ImageIcon },
-  { title: "Staking", description: "Mets tes SOL au travail.", icon: Landmark },
-];
-
 export default function Home() {
+  const { t } = useI18n();
   const {
     completedCount,
     missionStatuses,
     progressError,
   } = useWalletProgress();
+  const upcomingMissions = [
+    { title: t("home.splTitle"), description: t("home.splDesc"), icon: Coins },
+    { title: t("home.nftTitle"), description: t("home.nftDesc"), icon: ImageIcon },
+    { title: t("home.stakeTitle"), description: t("home.stakeDesc"), icon: Landmark },
+  ];
 
   return (
     <main className="min-h-screen flex-1 bg-[#080b11] text-slate-100">
@@ -34,7 +35,7 @@ export default function Home() {
           <div className="max-w-3xl">
             <p className="mb-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
               <Sparkles aria-hidden="true" size={14} />
-              Ton premier parcours on-chain
+              {t("home.eyebrow")}
             </p>
             <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
               Solana{" "}
@@ -43,25 +44,24 @@ export default function Home() {
               </span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-slate-400 sm:text-lg">
-              Apprends les fondamentaux, passe à la pratique et construis tes premiers
-              repères sur Solana.
+              {t("home.lead")}
             </p>
           </div>
         </section>
 
         <section
-          aria-label="Ta progression"
+          aria-label={t("home.progressAria")}
           className="mb-10 rounded-md border border-slate-800/90 bg-slate-900/70 p-5 sm:mb-12 sm:p-6"
         >
           <div className="mb-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.13em] text-slate-500">
-                Niveau 1
+                {t("home.level")}
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-white">Les fondamentaux</h2>
+              <h2 className="mt-1 text-lg font-semibold text-white">{t("home.levelTitle")}</h2>
             </div>
             <span className="rounded-sm border border-slate-700 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-              10 missions
+              {t("home.missionCount")}
             </span>
           </div>
           <ProgressBar completed={completedCount} total={missions.length} />
@@ -76,14 +76,14 @@ export default function Home() {
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
-                À toi de jouer
+                {t("home.play")}
               </p>
               <h2 id="missions-heading" className="mt-1 text-xl font-semibold text-white">
-                Missions
+                {t("home.missions")}
               </h2>
             </div>
             <span className="hidden text-xs text-slate-500 sm:block">
-              {completedCount} terminées sur {missions.length}
+              {t("home.doneCount", { done: completedCount, total: missions.length })}
             </span>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -104,14 +104,14 @@ export default function Home() {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
-                La suite du parcours
+                {t("home.next")}
               </p>
               <h2 id="level-two-heading" className="mt-1 text-xl font-semibold text-slate-300">
-                Niveau 2 <span className="font-normal text-slate-500">- Coming Soon</span>
+                {t("home.level2")} <span className="font-normal text-slate-500">- {t("home.soon")}</span>
               </h2>
             </div>
             <span className="rounded-sm border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
-              Bientôt disponible
+              {t("home.coming")}
             </span>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

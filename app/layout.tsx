@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import LanguageProvider from "@/lib/i18n/LanguageProvider";
 import AppWalletProvider from "@/components/wallet/WalletProvider";
 import "./globals.css";
 import "@solana/wallet-adapter-react-ui/styles.css";
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AppWalletProvider>{children}</AppWalletProvider>
+        <AppWalletProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </AppWalletProvider>
       </body>
     </html>
   );

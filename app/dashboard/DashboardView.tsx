@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import ProgressBar from "@/components/layout/ProgressBar";
 import useWalletProgress from "@/components/progress/useWalletProgress";
+import { useI18n } from "@/lib/i18n/LanguageProvider";
+import { missionMessageKey } from "@/lib/i18n/messages";
 import { missions } from "@/lib/missions";
 
 function shortenAddress(address: string): string {
@@ -18,6 +20,7 @@ export default function DashboardView() {
     progressError,
     walletAddress,
   } = useWalletProgress();
+  const { t } = useI18n();
 
   const nextIndex = missionStatuses.findIndex((status) => status === "available");
   const nextMission = nextIndex >= 0 ? missions[nextIndex] : null;
@@ -28,15 +31,15 @@ export default function DashboardView() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
-            Niveau 1
+            {t("dash.kicker")}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Dashboard
+            {t("dash.title")}
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
             {walletAddress
-              ? `Progression du wallet ${shortenAddress(walletAddress)}.`
-              : "Progression de cette session, avant connexion d’un wallet."}
+              ? t("dash.withWallet", { address: shortenAddress(walletAddress) })
+              : t("dash.guest")}
           </p>
         </div>
         {!walletAddress && (
@@ -44,7 +47,7 @@ export default function DashboardView() {
             href="/connexion"
             className="inline-flex items-center gap-2 rounded-md border border-emerald-300/25 bg-emerald-300/10 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-emerald-300/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
           >
-            Connecter un wallet
+            {t("dash.connect")}
             <ArrowRight aria-hidden="true" size={16} />
           </Link>
         )}
@@ -52,7 +55,7 @@ export default function DashboardView() {
 
       {!isReady ? (
         <p role="status" className="mt-10 text-sm text-slate-400">
-          Chargement de ta progression...
+          {t("dash.loading")}
         </p>
       ) : (
         <>
@@ -63,13 +66,13 @@ export default function DashboardView() {
           )}
 
           <section
-            aria-label="Résumé"
+            aria-label={t("dash.summary")}
             className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3"
           >
-            <SummaryStat label="Terminées" value={String(completedCount)} />
-            <SummaryStat label="Restantes" value={String(remaining)} />
+            <SummaryStat label={t("dash.done")} value={String(completedCount)} />
+            <SummaryStat label={t("dash.left")} value={String(remaining)} />
             <SummaryStat
-              label="Mission en cours"
+              label={t("dash.current")}
               value={nextMission ? String(nextMission.id).padStart(2, "0") : "—"}
             />
           </section>
@@ -79,19 +82,22 @@ export default function DashboardView() {
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-5">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.13em] text-slate-500">
-                  {nextMission ? "À continuer" : "Niveau 1 terminé"}
+                  {nextMission ? t("dash.continueLabel") : t("dash.levelDone")}
                 </p>
                 <p className="mt-1 text-sm font-medium text-white">
                   {nextMission
-                    ? `Mission ${nextMission.id} · ${nextMission.title}`
-                    : "Les dix missions sont validées."}
+                    ? t("dash.missionLine", {
+                        id: nextMission.id,
+                        title: t(missionMessageKey(nextMission.id, "title")),
+                      })
+                    : t("dash.allDone")}
                 </p>
               </div>
               <Link
                 href={nextMission ? `/missions/${nextMission.id}` : "/"}
                 className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-violet-500 to-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
               >
-                {nextMission ? "Continuer" : "Revoir le parcours"}
+                {nextMission ? t("dash.continue") : t("dash.review")}
                 <ArrowRight aria-hidden="true" size={16} />
               </Link>
             </div>
@@ -99,7 +105,7 @@ export default function DashboardView() {
 
           <section aria-labelledby="mission-list-heading" className="mt-10">
             <h2 id="mission-list-heading" className="text-lg font-semibold text-white">
-              Missions
+              {t("dash.missions")}
             </h2>
             <ol className="mt-4 divide-y divide-slate-800 overflow-hidden rounded-md border border-slate-800">
               {missions.map((mission, index) => {
@@ -112,10 +118,10 @@ export default function DashboardView() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-slate-100">
-                        {mission.title}
+                        {t(missionMessageKey(mission.id, "title"))}
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-slate-500">
-                        {mission.description}
+                        {t(missionMessageKey(mission.id, "description"))}
                       </span>
                     </span>
                     <StatusMark status={status} />
@@ -163,11 +169,12 @@ function StatusMark({
 }: {
   status: "completed" | "available" | "locked";
 }) {
+  const { t } = useI18n();
   if (status === "completed") {
     return (
       <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-emerald-300">
         <Check aria-hidden="true" size={14} />
-        Terminée
+        {t("card.done")}
       </span>
     );
   }
@@ -176,14 +183,14 @@ function StatusMark({
     return (
       <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-slate-500">
         <LockKeyhole aria-hidden="true" size={13} />
-        Verrouillée
+        {t("card.locked")}
       </span>
     );
   }
 
   return (
     <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-violet-200">
-      Disponible
+      {t("card.available")}
     </span>
   );
 }
