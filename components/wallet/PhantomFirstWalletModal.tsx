@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { WalletName } from "@solana/wallet-adapter-base";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
 type ListedWallet = {
   readyState: string;
   adapter: {
-    name: string;
+    name: WalletName;
     icon: string;
   };
 };
@@ -65,7 +66,7 @@ export default function PhantomFirstWalletModal() {
     };
   }, [hideModal]);
 
-  function chooseWallet(name: string) {
+  function chooseWallet(name: WalletName) {
     select(name);
     hideModal();
   }
