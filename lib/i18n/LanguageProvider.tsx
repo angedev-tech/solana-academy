@@ -5,7 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/lib/i18n/messages";
 
 const STORAGE_KEY = "solana-academy-locale";
+const LOCALE_CHANGE_EVENT = "solana-academy-locale-change";
 
 type I18nContextValue = {
   locale: Locale;
@@ -24,6 +25,33 @@ type I18nContextValue = {
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
+
+function getLocaleSnapshot(): Locale {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return isLocale(stored) ? stored : "fr";
+  } catch {
+    return "fr";
+  }
+}
+
+function getServerLocaleSnapshot(): Locale {
+  return "fr";
+}
+
+function subscribeToLocale(onChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      onChange();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(LOCALE_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(LOCALE_CHANGE_EVENT, onChange);
+  };
+}
 
 function translate(
   locale: Locale,
@@ -39,14 +67,11 @@ function translate(
 }
 
 export default function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("fr");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isLocale(stored)) {
-      setLocaleState(stored);
-    }
-  }, []);
+  const locale = useSyncExternalStore(
+    subscribeToLocale,
+    getLocaleSnapshot,
+    getServerLocaleSnapshot,
+  );
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -56,8 +81,8 @@ export default function LanguageProvider({ children }: { children: ReactNode }) 
     () => ({
       locale,
       setLocale: (nextLocale) => {
-        setLocaleState(nextLocale);
         window.localStorage.setItem(STORAGE_KEY, nextLocale);
+        window.dispatchEvent(new Event(LOCALE_CHANGE_EVENT));
       },
       t: (key, vars) => translate(locale, key, vars),
     }),

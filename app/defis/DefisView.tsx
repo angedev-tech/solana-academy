@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import SolanaLogo from "@/components/brand/SolanaLogo";
+import CommunitySignIn from "@/components/community/CommunitySignIn";
 import useCommunity from "@/components/community/useCommunity";
 import useWalletProgress from "@/components/progress/useWalletProgress";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
@@ -16,11 +17,20 @@ function errorKey(code: string | null): MessageKey {
 }
 
 export default function DefisView() {
-  const { publicKey } = useWallet();
+  const { publicKey, signMessage } = useWallet();
   const wallet = publicKey?.toBase58() ?? null;
   const { t } = useI18n();
   const { completedMissions } = useWalletProgress();
-  const { data, errorCode, isLoading, isSaving, act } = useCommunity(wallet);
+  const {
+    data,
+    errorCode,
+    isAuthenticated,
+    isAuthenticating,
+    isLoading,
+    isSaving,
+    authenticate,
+    act,
+  } = useCommunity(wallet, signMessage);
   const [opponentUsername, setOpponentUsername] = useState("");
   const [missionId, setMissionId] = useState(1);
 
@@ -63,16 +73,38 @@ export default function DefisView() {
         {t("challenge.lead")}
       </p>
 
-      {!wallet || !data?.account ? (
+      {!wallet ? (
         <div className="mt-8 space-y-4 rounded-md border border-slate-800 bg-slate-900/70 p-5">
-          <p className="text-sm text-slate-300">
-            {!wallet ? t("account.needWallet") : t("challenge.needAccount")}
-          </p>
+          <p className="text-sm text-slate-300">{t("account.needWallet")}</p>
           <Link
-            href={wallet ? "/compte" : "/connexion"}
+            href="/connexion"
             className="inline-flex rounded-md border border-emerald-300/25 bg-emerald-300/10 px-4 py-2.5 text-sm font-medium text-emerald-200"
           >
-            {wallet ? t("challenge.goAccount") : t("account.goLogin")}
+            {t("account.goLogin")}
+          </Link>
+        </div>
+      ) : isLoading ? (
+        <p role="status" className="mt-8 text-sm text-slate-400">
+          {t("account.loading")}
+        </p>
+      ) : !isAuthenticated ? (
+        <CommunitySignIn
+          errorText={
+            errorCode && errorCode !== "auth-required"
+              ? t(errorKey(errorCode))
+              : null
+          }
+          isAuthenticating={isAuthenticating}
+          onAuthenticate={() => void authenticate()}
+        />
+      ) : !data?.account ? (
+        <div className="mt-8 space-y-4 rounded-md border border-slate-800 bg-slate-900/70 p-5">
+          <p className="text-sm text-slate-300">{t("challenge.needAccount")}</p>
+          <Link
+            href="/compte"
+            className="inline-flex rounded-md border border-emerald-300/25 bg-emerald-300/10 px-4 py-2.5 text-sm font-medium text-emerald-200"
+          >
+            {t("challenge.goAccount")}
           </Link>
         </div>
       ) : (

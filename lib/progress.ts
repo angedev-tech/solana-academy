@@ -5,8 +5,16 @@ const STORAGE_KEY_PREFIX = "solana-academy-completed-missions:";
 const GUEST_STORAGE_KEY = `${STORAGE_KEY_PREFIX}guest`;
 const GUEST_OWNER_KEY = "solana-academy-progress-guest-owner";
 const PROGRESS_EVENT = "solana-academy-progress-change";
+const PROGRESS_ERROR_EVENT = "solana-academy-progress-error-change";
 
 export type MissionProgressStatus = "completed" | "available" | "locked";
+
+type ProgressErrorSnapshot = {
+  walletAddress: string;
+  message: string;
+};
+
+let progressErrorSnapshot: ProgressErrorSnapshot | null = null;
 
 // Browser progress controls the learning flow; only separate chain reads verify on-chain state.
 
@@ -60,6 +68,32 @@ export function getProgressSnapshot(walletAddress: string | null): string {
 
 export function getServerProgressSnapshot(): string {
   return "[]";
+}
+
+export function getProgressErrorSnapshot(
+  walletAddress: string | null,
+): string | null {
+  return progressErrorSnapshot?.walletAddress === walletAddress
+    ? progressErrorSnapshot.message
+    : null;
+}
+
+export function subscribeToProgressErrors(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(PROGRESS_ERROR_EVENT, onChange);
+  return () => window.removeEventListener(PROGRESS_ERROR_EVENT, onChange);
+}
+
+export function setProgressError(
+  walletAddress: string,
+  message: string | null,
+): void {
+  progressErrorSnapshot = message
+    ? { walletAddress, message }
+    : null;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(PROGRESS_ERROR_EVENT));
+  }
 }
 
 export function getMissionStatuses(

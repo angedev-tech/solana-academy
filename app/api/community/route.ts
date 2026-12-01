@@ -1,3 +1,5 @@
+import { getAuthenticatedWallet, requireSameOrigin } from "@/lib/auth";
+import { apiErrorResponse } from "@/lib/api-errors";
 import {
   CommunityError,
   createAccount,
@@ -7,31 +9,29 @@ import {
   respondToChallenge,
 } from "@/lib/community-store";
 
-function errorResponse(error: unknown): Response {
-  if (error instanceof CommunityError) {
-    return Response.json({ error: error.code }, { status: 400 });
+export async function GET(): Promise<Response> {
+  try {
+    const wallet = await getAuthenticatedWallet();
+    const community = await readCommunity(wallet);
+    return Response.json(
+      { wallet, ...community },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    return apiErrorResponse(error);
   }
-  if (error instanceof SyntaxError) {
-    return Response.json({ error: "generic" }, { status: 400 });
-  }
-  throw error;
-}
-
-export async function GET(request: Request): Promise<Response> {
-  const wallet = new URL(request.url).searchParams.get("wallet");
-  const community = await readCommunity(wallet);
-  return Response.json(community);
 }
 
 export async function POST(request: Request): Promise<Response> {
   try {
+    requireSameOrigin(request);
+    const wallet = await getAuthenticatedWallet();
     const body: unknown = await request.json();
-    if (!body || typeof body !== "object") {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return Response.json({ error: "generic" }, { status: 400 });
     }
 
     const record = body as Record<string, unknown>;
-    const wallet = typeof record.wallet === "string" ? record.wallet : "";
     const action = record.action;
 
     if (action === "create-account") {
@@ -64,8 +64,8 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ challenge });
     }
 
-    return Response.json({ error: "generic" }, { status: 400 });
+    throw new CommunityError("generic");
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error);
   }
 }

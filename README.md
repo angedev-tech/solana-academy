@@ -8,7 +8,7 @@ Solana Academy est un parcours interactif qui aide les débutants à comprendre 
 
 | Ressource | Lien |
 | --- | --- |
-| Application en ligne | [https://solana-academy-mu.vercel.app/compte |
+| Application en ligne | [Solana Academy](https://solana-academy-mu.vercel.app/) |
 | Vidéo de démonstration |  |
 | Program ID · Devnet | 9jvjBfgykeWZz7UM8xyJQeVP6jNWDsXaWXL2maeAF4Bw |
 
@@ -70,13 +70,14 @@ cd solana-academy
 npm install
 ```
 
-Crée un fichier `.env.local` à la racine et configure le Program ID Devnet :
+Crée un fichier `.env.local` à la racine et configure le Program ID Devnet ainsi que l’URL d’une base PostgreSQL :
 
 ```env
-NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID=[PROGRAM_ID]
+NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID=9jvjBfgykeWZz7UM8xyJQeVP6jNWDsXaWXL2maeAF4Bw
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require
 ```
 
-Cette variable est nécessaire à la mission Anchor. Les autres missions peuvent être explorées sans elle. Ne mets jamais de clé privée ou de phrase de récupération dans un fichier du projet.
+La base PostgreSQL doit être accessible depuis le serveur et autoriser la création des tables et index utilisés par l’API communautaire. Configure `DATABASE_URL` dans les variables d’environnement locales et dans Vercel. Cette variable est nécessaire aux comptes et défis communautaires. Le Program ID est nécessaire à la mission Anchor. Ne mets jamais de clé privée, de phrase de récupération ou de vraie URL avec mot de passe dans le dépôt.
 
 Lance l'application :
 
@@ -90,6 +91,7 @@ Ouvre [http://localhost:3000](http://localhost:3000).
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 
@@ -99,7 +101,7 @@ Le code Rust se trouve dans [`anchor/programs/solana_academy/src/lib.rs`](./anch
 
 La mission 10 est configurée avec `NEXT_PUBLIC_SOLANA_ACADEMY_PROGRAM_ID`. Après une transaction confirmée, le frontend relit le compte et vérifie que le wallet correspond et que `niveau_1_valide` est vrai avant d'enregistrer la réussite.
 
-Le programme doit être déployé sur **Devnet**. Pour le compiler dans le navigateur, suivre le [guide officiel Anchor pour Solana Playground](https://www.anchor-lang.com/docs/quickstart/solpg). Le wallet connecté dans l'application doit également disposer de SOL Devnet pour payer les frais de la transaction.
+Le programme doit être déployé sur **Devnet**. Pour le compiler dans le navigateur, suivre le [guide officiel Anchor pour Solana Playground](https://www.anchor-lang.com/docs/quickstart/solpg). Le wallet connecté dans l'application doit également disposer de SOL Devnet pour payer les frais de la transaction. Le programme enregistre une déclaration signée par le wallet; il ne vérifie pas lui-même l’achèvement des missions hors chaîne.
 
 ## Sécurité
 
@@ -110,5 +112,5 @@ Le programme doit être déployé sur **Devnet**. Pour le compiler dans le navig
 
 ## Démo hackathon
 
-Le script minuté de la vidéo (durée cible : **2 min 55 s**) est disponible dans [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md).
+L’application en ligne utilise **Devnet**. Les défis communautaires reposent sur les déclarations signées des participants; l’achèvement des missions n’est pas vérifié automatiquement par le serveur.
 

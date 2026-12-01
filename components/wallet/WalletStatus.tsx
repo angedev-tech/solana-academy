@@ -20,8 +20,11 @@ export default function WalletStatus() {
   const { t } = useI18n();
   const { connected, connecting, disconnect, publicKey, wallet, wallets } = useWallet();
   const address = publicKey?.toBase58() ?? null;
-  const [balance, setBalance] = useState<number | null>(null);
-  const [balanceState, setBalanceState] = useState<"idle" | "loading" | "error">("idle");
+  const [balanceResult, setBalanceResult] = useState<{
+    address: string;
+    value: number | null;
+    error: boolean;
+  } | null>(null);
   const notice = useSyncExternalStore(
     subscribeWalletNotice,
     getWalletNotice,
@@ -35,23 +38,35 @@ export default function WalletStatus() {
     if (!publicKey) return;
 
     let cancelled = false;
-    setBalanceState("loading");
     getBalance(publicKey)
       .then((value) => {
         if (cancelled) return;
-        setBalance(value);
-        setBalanceState("idle");
+        setBalanceResult({ address: publicKey.toBase58(), value, error: false });
       })
       .catch(() => {
         if (cancelled) return;
-        setBalance(null);
-        setBalanceState("error");
+        setBalanceResult({
+          address: publicKey.toBase58(),
+          value: null,
+          error: true,
+        });
       });
 
     return () => {
       cancelled = true;
     };
   }, [publicKey]);
+  const hasCurrentBalance = Boolean(
+    address && balanceResult?.address === address,
+  );
+  const balanceState = !address
+    ? "idle"
+    : !hasCurrentBalance
+      ? "loading"
+      : balanceResult?.error
+        ? "error"
+        : "idle";
+  const balance = hasCurrentBalance ? balanceResult?.value ?? null : null;
 
   const noticeText =
     notice === "rejected"

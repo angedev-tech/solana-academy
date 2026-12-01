@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Wallet } from "@coral-xyz/anchor";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { PublicKey } from "@solana/web3.js";
@@ -703,7 +703,7 @@ function BalancePanel({ publicKey }: { publicKey: PublicKey }) {
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [progressError, setProgressError] = useState<string | null>(null);
 
-  function recordMissionCompletion() {
+  const recordMissionCompletion = useCallback(() => {
     try {
       markCompleted(7);
       setProgressError(null);
@@ -714,7 +714,7 @@ function BalancePanel({ publicKey }: { publicKey: PublicKey }) {
           : "Impossible d'enregistrer la progression.",
       );
     }
-  }
+  }, [markCompleted]);
 
   useEffect(() => {
     let active = true;
@@ -744,7 +744,7 @@ function BalancePanel({ publicKey }: { publicKey: PublicKey }) {
     return () => {
       active = false;
     };
-  }, [publicKey]);
+  }, [publicKey, recordMissionCompletion]);
 
   async function refreshBalance() {
     setIsLoadingBalance(true);

@@ -1,22 +1,23 @@
 "use client";
 
 import { useWallet } from "@solana/wallet-adapter-react";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import {
   claimGuestProgress,
+  getProgressErrorSnapshot,
   getMissionStatuses,
   getProgressSnapshot,
   getServerProgressSnapshot,
   markMissionCompleted,
   parseCompletedMissions,
+  setProgressError,
+  subscribeToProgressErrors,
   subscribeToProgress,
 } from "@/lib/progress";
 
 export default function useWalletProgress() {
   const { connecting, publicKey } = useWallet();
   const walletAddress = publicKey?.toBase58() ?? null;
-  const [hasHydrated, setHasHydrated] = useState(false);
-  const [progressError, setProgressError] = useState<string | null>(null);
 
   const subscribe = useCallback(
     (onChange: () => void) => subscribeToProgress(walletAddress, onChange),
@@ -26,21 +27,34 @@ export default function useWalletProgress() {
     () => getProgressSnapshot(walletAddress),
     [walletAddress],
   );
+  const subscribeToErrors = useCallback(
+    (onChange: () => void) => subscribeToProgressErrors(onChange),
+    [],
+  );
+  const getErrorSnapshot = useCallback(
+    () => getProgressErrorSnapshot(walletAddress),
+    [walletAddress],
+  );
   const progressSnapshot = useSyncExternalStore(
     subscribe,
     getSnapshot,
     getServerProgressSnapshot,
   );
+  const progressError = useSyncExternalStore(
+    subscribeToErrors,
+    getErrorSnapshot,
+    () => null,
+  );
 
   useEffect(() => {
-    setHasHydrated(true);
     if (!walletAddress) return;
 
     try {
       claimGuestProgress(walletAddress);
-      setProgressError(null);
+      setProgressError(walletAddress, null);
     } catch (error) {
       setProgressError(
+        walletAddress,
         error instanceof Error
           ? error.message
           : "Impossible de restaurer la progression du wallet.",
@@ -57,7 +71,7 @@ export default function useWalletProgress() {
   const completedCount = missionStatuses.filter(
     (status) => status === "completed",
   ).length;
-  const isReady = hasHydrated && !connecting;
+  const isReady = !connecting;
 
   return {
     completedMissions,

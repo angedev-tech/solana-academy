@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import SolanaLogo from "@/components/brand/SolanaLogo";
+import CommunitySignIn from "@/components/community/CommunitySignIn";
 import useCommunity from "@/components/community/useCommunity";
 import { useI18n } from "@/lib/i18n/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -14,10 +15,19 @@ function errorKey(code: string | null): MessageKey {
 }
 
 export default function CompteView() {
-  const { publicKey } = useWallet();
+  const { publicKey, signMessage } = useWallet();
   const wallet = publicKey?.toBase58() ?? null;
   const { t } = useI18n();
-  const { data, errorCode, isLoading, isSaving, act } = useCommunity(wallet);
+  const {
+    data,
+    errorCode,
+    isAuthenticated,
+    isAuthenticating,
+    isLoading,
+    isSaving,
+    authenticate,
+    act,
+  } = useCommunity(wallet, signMessage);
   const [username, setUsername] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -47,8 +57,18 @@ export default function CompteView() {
             {t("account.goLogin")}
           </Link>
         </div>
-      ) : isLoading && !data ? (
+      ) : isLoading ? (
         <p className="mt-8 text-sm text-slate-400">{t("account.loading")}</p>
+      ) : !isAuthenticated ? (
+        <CommunitySignIn
+          errorText={
+            errorCode && errorCode !== "auth-required"
+              ? t(errorKey(errorCode))
+              : null
+          }
+          isAuthenticating={isAuthenticating}
+          onAuthenticate={() => void authenticate()}
+        />
       ) : data?.account ? (
         <section className="mt-8 space-y-4 rounded-md border border-emerald-400/20 bg-emerald-400/[0.06] p-5">
           <p className="text-sm text-emerald-100">

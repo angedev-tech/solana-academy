@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { PublicKey } from "@solana/web3.js";
+import type { PoolClient, QueryResultRow } from "pg";
+import { query, withTransaction } from "@/lib/database";
 import { missions } from "@/lib/missions";
 
 export type Account = {
@@ -23,13 +24,6 @@ export type Challenge = {
   opponentFinishedAt: string | null;
 };
 
-type Store = {
-  accounts: Account[];
-  challenges: Challenge[];
-};
-
-const storePath = path.join(process.cwd(), "data", "academy.json");
-
 export class CommunityError extends Error {
   constructor(public code: string) {
     super(code);
@@ -38,62 +32,6 @@ export class CommunityError extends Error {
 }
 
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,16}$/;
-const WALLET_PATTERN = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
-let queue: Promise<void> = Promise.resolve();
-
-function emptyStore(): Store {
-  return { accounts: [], challenges: [] };
-}
-
-async function readStore(): Promise<Store> {
-  try {
-    const raw = await readFile(storePath, "utf8");
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return emptyStore();
-    const record = parsed as Partial<Store>;
-    return {
-      accounts: Array.isArray(record.accounts) ? record.accounts : [],
-      challenges: Array.isArray(record.challenges) ? record.challenges : [],
-    };
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return emptyStore();
-    }
-    throw error;
-  }
-}
-
-async function writeStore(store: Store): Promise<void> {
-  await mkdir(path.dirname(storePath), { recursive: true });
-  await writeFile(storePath, JSON.stringify(store, null, 2), "utf8");
-}
-
-function withStore<T>(update: (store: Store) => T): Promise<T> {
-  const run = queue.then(async () => {
-    const store = await readStore();
-    const result = update(store);
-    await writeStore(store);
-    return result;
-  });
-  queue = run.then(
-    () => undefined,
-    () => undefined,
-  );
-  return run;
-}
-
-function requireWallet(wallet: string): string {
-  const value = wallet.trim();
-  if (!WALLET_PATTERN.test(value)) {
-    throw new CommunityError("wallet-invalid");
-  }
-  return value;
-}
-
-function usernameOf(store: Store, wallet: string): string {
-  return store.accounts.find((account) => account.wallet === wallet)?.username ?? wallet;
-}
 
 export type PublicAccount = {
   wallet: string;
@@ -114,22 +52,106 @@ export type PublicChallenge = {
   opponentFinishedAt: string | null;
 };
 
-function presentChallenge(store: Store, challenge: Challenge): PublicChallenge {
+type AccountRow = QueryResultRow & {
+  wallet: string;
+  username: string;
+  created_at: Date;
+};
+
+type ChallengeRow = QueryResultRow & {
+  id: string;
+  mission_id: number;
+  status: ChallengeStatus;
+  challenger_wallet: string;
+  opponent_wallet: string;
+  winner_wallet: string | null;
+  created_at: Date;
+  challenger_finished_at: Date | null;
+  opponent_finished_at: Date | null;
+  challenger_username: string;
+  opponent_username: string;
+  winner_username: string | null;
+};
+
+function normalizeWallet(wallet: string): string {
+  try {
+    const publicKey = new PublicKey(wallet.trim());
+    const normalizedWallet = publicKey.toBase58();
+    if (normalizedWallet !== wallet.trim()) {
+      throw new CommunityError("wallet-invalid");
+    }
+    return normalizedWallet;
+  } catch (error) {
+    if (error instanceof CommunityError) throw error;
+    throw new CommunityError("wallet-invalid");
+  }
+}
+
+function publicAccount(account: AccountRow): PublicAccount {
+  return { wallet: account.wallet, username: account.username };
+}
+
+function publicChallenge(challenge: ChallengeRow): PublicChallenge {
   return {
     id: challenge.id,
-    missionId: challenge.missionId,
+    missionId: challenge.mission_id,
     status: challenge.status,
-    challengerWallet: challenge.challengerWallet,
-    opponentWallet: challenge.opponentWallet,
-    challengerUsername: usernameOf(store, challenge.challengerWallet),
-    opponentUsername: usernameOf(store, challenge.opponentWallet),
-    winnerUsername: challenge.winnerWallet
-      ? usernameOf(store, challenge.winnerWallet)
-      : null,
-    createdAt: challenge.createdAt,
-    challengerFinishedAt: challenge.challengerFinishedAt,
-    opponentFinishedAt: challenge.opponentFinishedAt,
+    challengerWallet: challenge.challenger_wallet,
+    opponentWallet: challenge.opponent_wallet,
+    challengerUsername: challenge.challenger_username,
+    opponentUsername: challenge.opponent_username,
+    winnerUsername: challenge.winner_username,
+    createdAt: challenge.created_at.toISOString(),
+    challengerFinishedAt: challenge.challenger_finished_at?.toISOString() ?? null,
+    opponentFinishedAt: challenge.opponent_finished_at?.toISOString() ?? null,
   };
+}
+
+async function findChallenge(
+  client: PoolClient,
+  challengeId: string,
+  lock = false,
+): Promise<ChallengeRow | null> {
+  const result = await client.query<ChallengeRow>(
+    `SELECT
+       challenge.id,
+       challenge.mission_id,
+       challenge.status,
+       challenge.challenger_wallet,
+       challenge.opponent_wallet,
+       challenge.winner_wallet,
+       challenge.created_at,
+       challenge.challenger_finished_at,
+       challenge.opponent_finished_at,
+       challenger.username AS challenger_username,
+       opponent.username AS opponent_username,
+       winner.username AS winner_username
+     FROM academy_challenges AS challenge
+     JOIN academy_accounts AS challenger
+       ON challenger.wallet = challenge.challenger_wallet
+     JOIN academy_accounts AS opponent
+       ON opponent.wallet = challenge.opponent_wallet
+     LEFT JOIN academy_accounts AS winner
+       ON winner.wallet = challenge.winner_wallet
+     WHERE challenge.id = $1
+     ${lock ? "FOR UPDATE OF challenge" : ""}`,
+    [challengeId],
+  );
+  return result.rows[0] ?? null;
+}
+
+function uniqueConstraint(error: unknown): string | null {
+  if (
+    typeof error !== "object" ||
+    error === null ||
+    !("code" in error) ||
+    error.code !== "23505" ||
+    !("constraint" in error) ||
+    typeof error.constraint !== "string"
+  ) {
+    return null;
+  }
+  return error.constraint;
 }
 
 export async function readCommunity(wallet: string | null): Promise<{
@@ -137,29 +159,45 @@ export async function readCommunity(wallet: string | null): Promise<{
   accounts: PublicAccount[];
   challenges: PublicChallenge[];
 }> {
-  const store = await readStore();
+  const accountsResult = await query<AccountRow>(
+    "SELECT wallet, username, created_at FROM academy_accounts ORDER BY LOWER(username)",
+  );
   const account = wallet
-    ? store.accounts.find((item) => item.wallet === wallet) ?? null
+    ? accountsResult.rows.find((item) => item.wallet === wallet) ?? null
+    : null;
+  const challengesResult = wallet
+    ? await query<ChallengeRow>(
+        `SELECT
+           challenge.id,
+           challenge.mission_id,
+           challenge.status,
+           challenge.challenger_wallet,
+           challenge.opponent_wallet,
+           challenge.winner_wallet,
+           challenge.created_at,
+           challenge.challenger_finished_at,
+           challenge.opponent_finished_at,
+           challenger.username AS challenger_username,
+           opponent.username AS opponent_username,
+           winner.username AS winner_username
+         FROM academy_challenges AS challenge
+         JOIN academy_accounts AS challenger
+           ON challenger.wallet = challenge.challenger_wallet
+         JOIN academy_accounts AS opponent
+           ON opponent.wallet = challenge.opponent_wallet
+         LEFT JOIN academy_accounts AS winner
+           ON winner.wallet = challenge.winner_wallet
+         WHERE challenge.challenger_wallet = $1
+            OR challenge.opponent_wallet = $1
+         ORDER BY challenge.created_at DESC`,
+        [wallet],
+      )
     : null;
 
   return {
-    account: account
-      ? { wallet: account.wallet, username: account.username }
-      : null,
-    accounts: store.accounts.map(({ wallet: accountWallet, username }) => ({
-      wallet: accountWallet,
-      username,
-    })),
-    challenges: wallet
-      ? store.challenges
-          .filter(
-            (challenge) =>
-              challenge.challengerWallet === wallet ||
-              challenge.opponentWallet === wallet,
-          )
-          .map((challenge) => presentChallenge(store, challenge))
-          .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
-      : [],
+    account: account ? publicAccount(account) : null,
+    accounts: accountsResult.rows.map(publicAccount),
+    challenges: challengesResult?.rows.map(publicChallenge) ?? [],
   };
 }
 
@@ -167,36 +205,30 @@ export async function createAccount(
   wallet: string,
   username: string,
 ): Promise<PublicAccount> {
-  const normalizedWallet = requireWallet(wallet);
+  const normalizedWallet = normalizeWallet(wallet);
   const displayName = username.trim();
   if (!USERNAME_PATTERN.test(displayName)) {
     throw new CommunityError("username-invalid");
   }
 
-  return withStore((store) => {
-    const existingWallet = store.accounts.find(
-      (account) => account.wallet === normalizedWallet,
+  try {
+    const result = await query<AccountRow>(
+      `INSERT INTO academy_accounts (wallet, username)
+       VALUES ($1, $2)
+       RETURNING wallet, username, created_at`,
+      [normalizedWallet, displayName],
     );
-    if (existingWallet) {
-      throw new CommunityError("wallet-taken");
-    }
-
-    const key = displayName.toLowerCase();
-    const taken = store.accounts.some(
-      (account) => account.username.toLowerCase() === key,
-    );
-    if (taken) {
+    return publicAccount(result.rows[0]);
+  } catch (error) {
+    const constraint = uniqueConstraint(error);
+    if (constraint === "academy_accounts_username_ci_unique") {
       throw new CommunityError("username-taken");
     }
-
-    const account: Account = {
-      wallet: normalizedWallet,
-      username: displayName,
-      createdAt: new Date().toISOString(),
-    };
-    store.accounts.push(account);
-    return { wallet: account.wallet, username: account.username };
-  });
+    if (constraint === "academy_accounts_pkey") {
+      throw new CommunityError("wallet-taken");
+    }
+    throw error;
+  }
 }
 
 export async function createChallenge(
@@ -204,23 +236,28 @@ export async function createChallenge(
   opponentUsername: string,
   missionId: number,
 ): Promise<PublicChallenge> {
-  const normalizedWallet = requireWallet(wallet);
+  const normalizedWallet = normalizeWallet(wallet);
   if (!missions.some((mission) => mission.id === missionId)) {
     throw new CommunityError("mission-invalid");
   }
 
-  return withStore((store) => {
-    const challenger = store.accounts.find(
-      (account) => account.wallet === normalizedWallet,
+  return withTransaction(async (client) => {
+    const challengerResult = await client.query<AccountRow>(
+      "SELECT wallet, username, created_at FROM academy_accounts WHERE wallet = $1",
+      [normalizedWallet],
     );
+    const challenger = challengerResult.rows[0];
     if (!challenger) {
       throw new CommunityError("account-required");
     }
 
-    const opponent = store.accounts.find(
-      (account) =>
-        account.username.toLowerCase() === opponentUsername.trim().toLowerCase(),
+    const opponentResult = await client.query<AccountRow>(
+      `SELECT wallet, username, created_at
+       FROM academy_accounts
+       WHERE LOWER(username) = LOWER($1)`,
+      [opponentUsername.trim()],
     );
+    const opponent = opponentResult.rows[0];
     if (!opponent) {
       throw new CommunityError("opponent-not-found");
     }
@@ -228,32 +265,25 @@ export async function createChallenge(
       throw new CommunityError("self-challenge");
     }
 
-    const duplicate = store.challenges.some(
-      (challenge) =>
-        challenge.missionId === missionId &&
-        (challenge.status === "pending" || challenge.status === "active") &&
-        ((challenge.challengerWallet === challenger.wallet &&
-          challenge.opponentWallet === opponent.wallet) ||
-          (challenge.challengerWallet === opponent.wallet &&
-            challenge.opponentWallet === challenger.wallet)),
-    );
-    if (duplicate) {
-      throw new CommunityError("duplicate");
+    try {
+      const insertResult = await client.query<{ id: string }>(
+        `INSERT INTO academy_challenges
+           (id, mission_id, challenger_wallet, opponent_wallet, status)
+         VALUES ($1, $2, $3, $4, 'pending')
+         RETURNING id`,
+        [randomUUID(), missionId, challenger.wallet, opponent.wallet],
+      );
+      const challenge = await findChallenge(client, insertResult.rows[0].id);
+      if (!challenge) {
+        throw new Error("Le défi créé est introuvable.");
+      }
+      return publicChallenge(challenge);
+    } catch (error) {
+      if (uniqueConstraint(error) === "academy_challenges_open_pair_unique") {
+        throw new CommunityError("duplicate");
+      }
+      throw error;
     }
-
-    const challenge: Challenge = {
-      id: randomUUID(),
-      missionId,
-      challengerWallet: challenger.wallet,
-      opponentWallet: opponent.wallet,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      winnerWallet: null,
-      challengerFinishedAt: null,
-      opponentFinishedAt: null,
-    };
-    store.challenges.push(challenge);
-    return presentChallenge(store, challenge);
   });
 }
 
@@ -262,22 +292,29 @@ export async function respondToChallenge(
   challengeId: string,
   accept: boolean,
 ): Promise<PublicChallenge> {
-  const normalizedWallet = requireWallet(wallet);
+  const normalizedWallet = normalizeWallet(wallet);
 
-  return withStore((store) => {
-    const challenge = store.challenges.find((item) => item.id === challengeId);
+  return withTransaction(async (client) => {
+    const challenge = await findChallenge(client, challengeId, true);
     if (!challenge) {
       throw new CommunityError("not-found");
     }
-    if (challenge.opponentWallet !== normalizedWallet) {
+    if (challenge.opponent_wallet !== normalizedWallet) {
       throw new CommunityError("forbidden");
     }
     if (challenge.status !== "pending") {
       throw new CommunityError("not-pending");
     }
 
-    challenge.status = accept ? "active" : "declined";
-    return presentChallenge(store, challenge);
+    await client.query(
+      "UPDATE academy_challenges SET status = $1 WHERE id = $2",
+      [accept ? "active" : "declined", challengeId],
+    );
+    const updated = await findChallenge(client, challengeId);
+    if (!updated) {
+      throw new Error("Le défi mis à jour est introuvable.");
+    }
+    return publicChallenge(updated);
   });
 }
 
@@ -285,10 +322,10 @@ export async function finishChallenge(
   wallet: string,
   challengeId: string,
 ): Promise<PublicChallenge> {
-  const normalizedWallet = requireWallet(wallet);
+  const normalizedWallet = normalizeWallet(wallet);
 
-  return withStore((store) => {
-    const challenge = store.challenges.find((item) => item.id === challengeId);
+  return withTransaction(async (client) => {
+    const challenge = await findChallenge(client, challengeId, true);
     if (!challenge) {
       throw new CommunityError("not-found");
     }
@@ -296,31 +333,35 @@ export async function finishChallenge(
       throw new CommunityError("not-active");
     }
 
-    const isChallenger = challenge.challengerWallet === normalizedWallet;
-    const isOpponent = challenge.opponentWallet === normalizedWallet;
+    const isChallenger = challenge.challenger_wallet === normalizedWallet;
+    const isOpponent = challenge.opponent_wallet === normalizedWallet;
     if (!isChallenger && !isOpponent) {
       throw new CommunityError("forbidden");
     }
 
     const finishedAt = isChallenger
-      ? challenge.challengerFinishedAt
-      : challenge.opponentFinishedAt;
+      ? challenge.challenger_finished_at
+      : challenge.opponent_finished_at;
     if (finishedAt) {
       throw new CommunityError("already-finished");
     }
 
-    const now = new Date().toISOString();
-    if (isChallenger) {
-      challenge.challengerFinishedAt = now;
-    } else {
-      challenge.opponentFinishedAt = now;
-    }
+    const participantColumn = isChallenger
+      ? "challenger_finished_at"
+      : "opponent_finished_at";
+    await client.query(
+      `UPDATE academy_challenges
+       SET ${participantColumn} = NOW(),
+           winner_wallet = $1,
+           status = 'completed'
+       WHERE id = $2`,
+      [normalizedWallet, challengeId],
+    );
 
-    if (!challenge.winnerWallet) {
-      challenge.winnerWallet = normalizedWallet;
-      challenge.status = "completed";
+    const updated = await findChallenge(client, challengeId);
+    if (!updated) {
+      throw new Error("Le défi mis à jour est introuvable.");
     }
-
-    return presentChallenge(store, challenge);
+    return publicChallenge(updated);
   });
 }
