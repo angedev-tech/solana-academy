@@ -12,7 +12,7 @@ type WalletConnectButtonProps = {
 };
 
 const defaultClassName =
-  "!h-9 !rounded-md !border !border-slate-700 !bg-slate-900 !px-3 !text-xs !font-medium !text-slate-100 hover:!bg-slate-800";
+  "!h-11 !rounded-md !border !border-slate-700 !bg-slate-900 !px-3 !text-xs !font-medium !text-slate-100 hover:!bg-slate-800 sm:!h-9";
 
 export default function WalletConnectButton({
   className = defaultClassName,

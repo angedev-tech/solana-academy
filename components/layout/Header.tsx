@@ -36,7 +36,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0 sm:flex-nowrap">
           <label className="sr-only" htmlFor="language-select">
             {t("lang.label")}
           </label>
@@ -49,7 +49,7 @@ export default function Header() {
                 setLocale(next as (typeof locales)[number]);
               }
             }}
-            className="h-9 rounded-md border border-slate-700 bg-slate-900 px-2 text-xs text-slate-100"
+            className="h-11 rounded-md border border-slate-700 bg-slate-900 px-2 text-xs text-slate-100 sm:h-9"
           >
             {locales.map((item) => (
               <option key={item} value={item}>
@@ -65,7 +65,7 @@ export default function Header() {
             type="button"
             aria-pressed={demoMode}
             onClick={() => setDemoMode(!demoMode)}
-            className={`inline-flex min-h-9 items-center rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 ${
+            className={`inline-flex min-h-11 items-center rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:min-h-9 ${
               demoMode
                 ? "border-amber-300/40 bg-amber-300/15 text-amber-100"
                 : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
@@ -94,7 +94,7 @@ export default function Header() {
         </div>
       )}
 
-      <nav aria-label={t("nav.aria")} className="mt-3 flex gap-1 overflow-x-auto">
+      <nav aria-label={t("nav.aria")} className="mt-3 flex min-w-0 gap-1 overflow-x-auto">
         {navLinks.map((link) => {
           const isActive =
             link.href === "/"
@@ -106,7 +106,7 @@ export default function Header() {
               key={link.href}
               href={link.href}
               aria-current={isActive ? "page" : undefined}
-              className={`shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:px-3 sm:text-sm ${
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:px-3 sm:text-sm ${
                 isActive
                   ? "bg-slate-800 text-white"
                   : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"
