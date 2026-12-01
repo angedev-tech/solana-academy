@@ -36,7 +36,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0 sm:flex-nowrap">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
           <label className="sr-only" htmlFor="language-select">
             {t("lang.label")}
           </label>
@@ -49,7 +49,7 @@ export default function Header() {
                 setLocale(next as (typeof locales)[number]);
               }
             }}
-            className="h-11 rounded-md border border-slate-700 bg-slate-900 px-2 text-xs text-slate-100 sm:h-9"
+            className="h-11 rounded-md border border-slate-700 bg-slate-900 px-2 text-xs text-slate-100"
           >
             {locales.map((item) => (
               <option key={item} value={item}>
@@ -65,7 +65,7 @@ export default function Header() {
             type="button"
             aria-pressed={demoMode}
             onClick={() => setDemoMode(!demoMode)}
-            className={`inline-flex min-h-11 items-center rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:min-h-9 ${
+            className={`inline-flex min-h-11 items-center rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 ${
               demoMode
                 ? "border-amber-300/40 bg-amber-300/15 text-amber-100"
                 : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
@@ -94,7 +94,7 @@ export default function Header() {
         </div>
       )}
 
-      <nav aria-label={t("nav.aria")} className="mt-3 flex min-w-0 gap-1 overflow-x-auto">
+      <nav aria-label={t("nav.aria")} className="mt-3 flex gap-1 overflow-x-auto">
         {navLinks.map((link) => {
           const isActive =
             link.href === "/"
